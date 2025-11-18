@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { standardsAPI, searchAPI } from '../api';
+import { standardsAPI, searchAPI, default as api } from '../api';
 import { Search, BookOpen, ChevronRight, Loader, Sparkles, Bookmark, X, Clock, Download, Star, Eye, Hash } from 'lucide-react';
 
 const StandardsLibrary = () => {
@@ -106,14 +106,8 @@ const StandardsLibrary = () => {
   // Database storage functions
   const saveBookmarkToDatabase = async (bookmark) => {
     try {
-      const response = await fetch('/api/bookmarks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(bookmark),
-      });
-      return await response.json();
+      const response = await api.post('/bookmarks', bookmark);
+      return response.data;
     } catch (error) {
       console.error('Failed to save bookmark:', error);
       throw error;
@@ -122,9 +116,8 @@ const StandardsLibrary = () => {
 
   const loadBookmarksFromDatabase = async () => {
     try {
-      const response = await fetch('/api/bookmarks');
-      const data = await response.json();
-      setBookmarks(data.bookmarks || []);
+      const response = await api.get('/bookmarks');
+      setBookmarks(response.data.bookmarks || []);
     } catch (error) {
       console.error('Failed to load bookmarks:', error);
     }
@@ -132,14 +125,8 @@ const StandardsLibrary = () => {
 
   const saveReadingHistoryToDatabase = async (historyItem) => {
     try {
-      const response = await fetch('/api/reading-history', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(historyItem),
-      });
-      return await response.json();
+      const response = await api.post('/reading-history', historyItem);
+      return response.data;
     } catch (error) {
       console.error('Failed to save reading history:', error);
       throw error;
@@ -148,12 +135,10 @@ const StandardsLibrary = () => {
 
   const loadReadingHistoryFromDatabase = async () => {
     try {
-      const response = await fetch('/api/reading-history');
-      const data = await response.json();
-      setReadingHistory(data.history || []);
-      
+      const response = await api.get('/reading-history');
+      setReadingHistory(response.data.history || []);
       // Update viewed topics set
-      const viewedIds = data.history?.map(item => item.topicId) || [];
+      const viewedIds = response.data.history?.map(item => item.topicId) || [];
       setViewedTopics(new Set(viewedIds));
     } catch (error) {
       console.error('Failed to load reading history:', error);
